@@ -91,9 +91,11 @@ function changed(song: CentralSong, values: Omit<CentralSong, "id">) {
 
 export function buildSongSyncPlan(currentSongs: CentralSong[], sourceSongs: SetlistMakerSong[]): SongSyncPlan {
   const isSetlistMakerSong = (song: CentralSong) => song.source_system?.startsWith("goodtimes-setlist-maker") && song.source_id;
-  const bySourceId = new Map(currentSongs.filter(isSetlistMakerSong).map((song) => [song.source_id!, song]));
+  // A removed song remains as a tombstone so external sync cannot recreate it.
+  const bySourceId = new Map(currentSongs.filter((song) => song.source_id && (isSetlistMakerSong(song) || song.source_system === "bandportal-hidden")).map((song) => [song.source_id!, song]));
   const byIdentity = new Map<string, CentralSong>();
   for (const song of currentSongs) {
+    if (song.source_system === "bandportal-hidden") continue;
     const key = identity(song.title, song.artist);
     if (!byIdentity.has(key)) byIdentity.set(key, song);
   }
@@ -107,6 +109,8 @@ export function buildSongSyncPlan(currentSongs: CentralSong[], sourceSongs: Setl
 
   sourceSongs.forEach((sourceSong, sourceOrder) => {
     if (!sourceSong || typeof sourceSong.id !== "string" || !sourceSong.id.trim() || typeof sourceSong.title !== "string" || !sourceSong.title.trim()) return;
+    // The administrator explicitly removed this exact source record.
+    if (bySourceId.get(sourceSong.id)?.source_system === "bandportal-hidden") return;
     const values = centralValues(sourceSong, sourceOrder);
     const normalizedIdentity = identity(values.title, values.artist);
     if (seenSourceIds.has(sourceSong.id) || seenIdentities.has(normalizedIdentity)) {

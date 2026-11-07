@@ -397,10 +397,23 @@ export function BandAppModules({ tab, user, profile, isAdmin, profiles, events, 
     } catch {
       reportError("Importeren is niet gelukt. Controleer migratie 004 en kies een geldige Setlist Maker-export.");
     } finally { setBusy(false); }
-  }} onUpdateYoutube={updateSongYoutube} onCreate={async (form) => {
+  }} onUpdateYoutube={updateSongYoutube} onDelete={async (song) => {
+    if (!window.confirm(`Weet je zeker dat je "${song.title}" uit het repertoire wilt verwijderen? Het nummer blijft in bestaande setlijsten bewaard.`)) return;
+    setBusy(true);
+    const { error } = await getSupabaseClient()!.from("songs").update({ active: false, source_system: "bandportal-hidden" }).eq("id", song.id);
+    setBusy(false);
+    if (error) reportError("Het nummer kon niet worden verwijderd. Controleer je beheerdersrechten.");
+    else { notify("Nummer uit repertoire verwijderd."); await load(); }
+  }} onCreate={async (form) => {
     const data = new FormData(form.currentTarget);
+    const title = String(data.get("title") || "").trim();
+    const normalizeTitle = (value: string) => value.normalize("NFKD").toLocaleLowerCase("nl-NL").replace(/[^a-z0-9]+/g, "");
+    if (songs.some((song) => song.active && normalizeTitle(song.title) === normalizeTitle(title))) {
+      reportError(`"${title}" staat al in het repertoire. Er is geen tweede exemplaar toegevoegd.`);
+      return;
+    }
     const ok = await submit("songs", {
-      title: String(data.get("title")), artist: String(data.get("artist") || "") || null,
+      title, artist: String(data.get("artist") || "") || null,
       vocalist: String(data.get("vocalist") || "") || null, musical_key: String(data.get("musical_key") || "") || null,
       bpm: data.get("bpm") ? Number(data.get("bpm")) : null, duration_seconds: data.get("duration_seconds") ? Number(data.get("duration_seconds")) : null,
       youtube_url: String(data.get("youtube_url") || "") || null, status: String(data.get("status")),
@@ -694,7 +707,7 @@ function YoutubeEditor({ song, busy, onSave }: { song: Song; busy: boolean; onSa
   </div>;
 }
 
-function CompactRepertoireSong({ song, busy, isAdmin, dragHandle, onUpdateYoutube }: { song: Song; busy: boolean; isAdmin: boolean; dragHandle?: React.ReactNode; onUpdateYoutube: (song: Song, url: string) => Promise<boolean> }) {
+function CompactRepertoireSong({ song, busy, isAdmin, dragHandle, onUpdateYoutube, onDelete }: { song: Song; busy: boolean; isAdmin: boolean; dragHandle?: React.ReactNode; onUpdateYoutube: (song: Song, url: string) => Promise<boolean>; onDelete: (song: Song) => void }) {
   const metadata = [song.artist, song.vocalist, song.musical_key, song.bpm ? `${song.bpm} BPM` : null].filter(Boolean).join(" · ");
   return <article className="portal-data-card portal-repertoire-song" data-portal-entity-id={`song:${song.id}`}>
     <div className="portal-repertoire-song-head">
@@ -704,6 +717,7 @@ function CompactRepertoireSong({ song, busy, isAdmin, dragHandle, onUpdateYoutub
       <div className="portal-repertoire-song-tools">
         {song.notes && <details className="portal-song-notes"><summary>Notitie</summary><small>{song.notes}</small></details>}
         {isAdmin && <YoutubeEditor key={`${song.id}-${song.youtube_url ?? "empty"}`} song={song} busy={busy} onSave={onUpdateYoutube} />}
+        {isAdmin && <button type="button" className="portal-remove-youtube" disabled={busy} onClick={() => onDelete(song)} aria-label={`Verwijder ${song.title} uit repertoire`}>Verwijderen</button>}
       </div>
     </div>
     <div className="portal-repertoire-song-copy"><h2>{song.title}</h2>{metadata && <p>{metadata}</p>}</div>
@@ -711,7 +725,7 @@ function CompactRepertoireSong({ song, busy, isAdmin, dragHandle, onUpdateYoutub
   </article>;
 }
 
-function SongsPanel({ songs, busy, isAdmin, onReorder, onImport, onCreate, onUpdateYoutube }: { songs: Song[]; busy: boolean; isAdmin: boolean; onReorder: (songIds: string[]) => Promise<boolean>; onImport: (file: File) => Promise<void>; onCreate: (event: React.FormEvent<HTMLFormElement>) => void; onUpdateYoutube: (song: Song, url: string) => Promise<boolean> }) {
+function SongsPanel({ songs, busy, isAdmin, onReorder, onImport, onCreate, onUpdateYoutube, onDelete }: { songs: Song[]; busy: boolean; isAdmin: boolean; onReorder: (songIds: string[]) => Promise<boolean>; onImport: (file: File) => Promise<void>; onCreate: (event: React.FormEvent<HTMLFormElement>) => void; onUpdateYoutube: (song: Song, url: string) => Promise<boolean>; onDelete: (song: Song) => void }) {
   const [orderIds, setOrderIds] = useState(() => songs.map((song) => song.id));
   const orderIdsRef = useRef(orderIds);
   useEffect(() => {
@@ -735,7 +749,7 @@ function SongsPanel({ songs, busy, isAdmin, onReorder, onImport, onCreate, onUpd
       <div className="portal-field-row"><label>Status<select name="status"><option value="active">Actief</option><option value="new">Nieuw</option><option value="attention">Aandacht nodig</option><option value="almost">Bijna goed</option><option value="ready">Klaar</option><option value="inactive">Niet actief</option></select></label><label>Score 1–5<input name="score" type="number" min="1" max="5" /></label></div>
       <label>YouTube-link<input name="youtube_url" type="url" /></label><label>Notities<textarea name="notes" /></label><button className="portal-primary" disabled={busy}>Nummer opslaan</button>
     </form></details>}
-    <div className="portal-data-list portal-song-list">{orderedSongs.map((song, index) => <div key={song.id} data-sort-position={index} {...(isAdmin ? sortable.itemProps(index) : {})}><CompactRepertoireSong song={song} busy={busy} isAdmin={isAdmin} dragHandle={isAdmin ? <SortableDragHandle compact label={song.title} sortable={sortable} index={index} /> : undefined} onUpdateYoutube={onUpdateYoutube} /></div>)}{!songs.length && <div className="portal-empty">De nummersdatabase is nog leeg. Voeg een nummer toe of migreer het bestaande repertoire.</div>}</div>
+    <div className="portal-data-list portal-song-list">{orderedSongs.map((song, index) => <div key={song.id} data-sort-position={index} {...(isAdmin ? sortable.itemProps(index) : {})}><CompactRepertoireSong song={song} busy={busy} isAdmin={isAdmin} dragHandle={isAdmin ? <SortableDragHandle compact label={song.title} sortable={sortable} index={index} /> : undefined} onUpdateYoutube={onUpdateYoutube} onDelete={onDelete} /></div>)}{!songs.length && <div className="portal-empty">De nummersdatabase is nog leeg. Voeg een nummer toe of migreer het bestaande repertoire.</div>}</div>
   </div>;
 }
 

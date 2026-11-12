@@ -15,10 +15,9 @@ export function createPublicEventJsonLd(locale: Locale = "nl") {
   return {
     "@context": "https://schema.org",
     "@type": "Event",
-    "@id": `${eventUrl}#goodtimes-2026-10-10`,
-    name: "GoodTimes live in Café-Zaal De Gouwe Leeuw",
-    startDate: "2026-10-10T20:30:00+02:00",
-    endDate: "2026-10-11T00:00:00+02:00",
+    "@id": `${eventUrl}#goodtimes-2027-02-26`,
+    name: "GoodTimes live in Schenkerij De Beurs",
+    startDate: "2027-02-26T20:30:00+01:00",
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     url: eventUrl,
@@ -26,10 +25,10 @@ export function createPublicEventJsonLd(locale: Locale = "nl") {
     description: descriptions[locale],
     location: {
       "@type": "Place",
-      name: "Café-Zaal De Gouwe Leeuw",
+      name: "Schenkerij De Beurs",
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Venray",
+        addressLocality: "Geldermalsen",
         addressCountry: "NL",
       },
     },

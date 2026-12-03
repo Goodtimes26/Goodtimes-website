@@ -5,7 +5,7 @@ import { createBreadcrumbJsonLd, createMetadata, createWebPageJsonLd, getSeoEntr
 import type { Locale } from "./i18n";
 import { createPublicEventJsonLd } from "./event-schema";
 
-export const localizedPages: PageKey[] = ["over-de-band", "repertoire", "agenda", "media", "techniek-productie", "contact", "80s-coverband-boeken", "coverband-brabant", "coverband-bedrijfsfeest"];
+export const localizedPages: PageKey[] = ["over-de-band", "repertoire", "agenda", "media", "techniek-productie", "beyond-the-band", "contact", "80s-coverband-boeken", "coverband-brabant", "coverband-bedrijfsfeest"];
 export const germanLocalizedPages: PageKey[] = [...localizedPages, "80er-jahre-coverband-nrw"];
 
 function pagesFor(locale: Locale) {

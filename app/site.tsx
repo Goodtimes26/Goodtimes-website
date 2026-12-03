@@ -7,7 +7,7 @@ import { getSupabaseClient } from "../lib/supabase";
 import { loadPublicRepertoire, type PublicRepertoireSong } from "../lib/publicRepertoire";
 import { localizeNode, localizedPath, type Locale } from "./i18n";
 
-export type PageKey = "home" | "over-de-band" | "repertoire" | "agenda" | "media" | "fotos-videos" | "techniek-productie" | "contact" | "bandinlog" | "80s-coverband-boeken" | "coverband-brabant" | "coverband-bedrijfsfeest" | "80er-jahre-coverband-nrw";
+export type PageKey = "home" | "over-de-band" | "repertoire" | "agenda" | "media" | "fotos-videos" | "techniek-productie" | "beyond-the-band" | "contact" | "bandinlog" | "80s-coverband-boeken" | "coverband-brabant" | "coverband-bedrijfsfeest" | "80er-jahre-coverband-nrw";
 
 const nav = [
   ["home", "/", "Home"],
@@ -16,6 +16,7 @@ const nav = [
   ["agenda", "/agenda", "Agenda"],
   ["media", "/media", "Media"],
   ["techniek-productie", "/techniek-productie", "Techniek & Productie"],
+  ["beyond-the-band", "/beyond-the-band/", "Beyond the Band"],
   ["contact", "/contact", "Contact"],
 ] as const;
 
@@ -66,7 +67,7 @@ function Header({ page, locale }: { page: PageKey; locale: Locale }) {
         MENU
       </button>
       <nav id="main-navigation" className={open ? "nav open" : "nav"} aria-label="Hoofdnavigatie">
-        {nav.map(([key, href, label]) => <Link className={page === key ? "active" : ""} href={href} key={key} aria-current={page === key ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>)}
+        {nav.map(([key, href, label]) => <Link className={page === key ? "active" : ""} href={href} key={key} lang={key === "beyond-the-band" ? "en" : undefined} aria-current={page === key ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>)}
         <Link className="nav-cta" href="/contact" onClick={() => setOpen(false)}>Boek de band <Arrow /></Link>
       </nav>
       <nav className="language-switcher" aria-label="Taal kiezen">
@@ -187,6 +188,22 @@ function About() {
     </section>
     <section className="members"><p className="eyebrow">The band</p><h2>De muzikanten achter de sound</h2><div className="member-grid">{members.map(([name, role, image, alt],i)=><article key={name}><div className={`portrait p${i+1}`}><Image src={image} alt={alt} width={1200} height={800} sizes="(max-width: 900px) 50vw, 17vw" /><span aria-hidden="true">0{i+1}</span></div><h3>{name}</h3><p>{role}</p></article>)}</div><Link className="text-link about-repertoire-link" href="/repertoire">Bekijk ons jaren 80-repertoire <Arrow /></Link></section>
   </></Localized>;
+}
+
+function BeyondTheBand() {
+  const locale = useLocale();
+  const chapter64 = { nl: "nl/", de: "de/", en: "" }[locale];
+  return <Localized>
+    <article className="beyond-the-band" aria-labelledby="beyond-the-band-title">
+      <div className="beyond-the-band-inner">
+        <h1 id="beyond-the-band-title">Eddie &amp; Esther – Een ander muzikaal hoofdstuk</h1>
+        <p>Naast hun gezamenlijke passie voor livemuziek bij GOODTIMES hebben Eddie en Esther ook een eigen creatief muziekproject: CHAPTER64.</p>
+        <p>Een muzikale wereld waarin eigen verhalen, emoties en composities met behulp van moderne technologie tot leven komen.</p>
+        <p>Een andere manier van muziek maken, maar met dezelfde liefde voor muziek.</p>
+        <a href={`https://www.chapter64music.com/${chapter64}`}>Ontdek CHAPTER64</a>
+      </div>
+    </article>
+  </Localized>;
 }
 
 function Repertoire() {
@@ -637,7 +654,7 @@ export function GoodTimesSite({ page, locale = "nl" }: { page: PageKey; locale?:
     })();
   }, [page]);
 
-  const content = page === "home" ? <HomePage /> : page === "over-de-band" ? <About /> : page === "repertoire" ? <Repertoire /> : page === "agenda" ? <Agenda /> : page === "media" || page === "fotos-videos" ? <Media /> : page === "techniek-productie" ? <TechniqueProduction /> : page === "contact" ? <Contact /> : page === "bandinlog" ? <Contact /> : <SeoLandingPage page={page} />;
+  const content = page === "home" ? <HomePage /> : page === "over-de-band" ? <About /> : page === "beyond-the-band" ? <BeyondTheBand /> : page === "repertoire" ? <Repertoire /> : page === "agenda" ? <Agenda /> : page === "media" || page === "fotos-videos" ? <Media /> : page === "techniek-productie" ? <TechniqueProduction /> : page === "contact" ? <Contact /> : page === "bandinlog" ? <Contact /> : <SeoLandingPage page={page} />;
   return <LocaleContext.Provider value={locale}><a className="skip-link" href="#main-content">{locale === "de" ? "Direkt zum Inhalt" : locale === "en" ? "Skip to content" : "Ga direct naar de inhoud"}</a><Header page={page === "fotos-videos" ? "media" : page} locale={locale} /><main id="main-content" lang={locale} tabIndex={-1}>{content}</main><Footer />{page !== "bandinlog" && <FloatingWhatsApp />}</LocaleContext.Provider>;
 }
 

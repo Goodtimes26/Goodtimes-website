@@ -4,7 +4,7 @@ import { GoodTimesSite, type PageKey } from "../site";
 import { createBreadcrumbJsonLd, createMetadata, createWebPageJsonLd, pageSeo } from "../seo";
 import { createPublicEventJsonLd } from "../event-schema";
 
-const pages: PageKey[] = ["over-de-band", "repertoire", "agenda", "media", "fotos-videos", "techniek-productie", "contact", "80s-coverband-boeken", "coverband-brabant", "coverband-bedrijfsfeest"];
+const pages: PageKey[] = ["over-de-band", "repertoire", "agenda", "media", "fotos-videos", "techniek-productie", "beyond-the-band", "contact", "80s-coverband-boeken", "coverband-brabant", "coverband-bedrijfsfeest"];
 
 export function generateStaticParams() {
   return pages.map((slug) => ({ slug }));

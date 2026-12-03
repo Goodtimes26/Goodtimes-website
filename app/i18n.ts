@@ -179,6 +179,21 @@ Object.assign(en, {
 
 const dictionaries: Record<Exclude<Locale, "nl">, Record<string, string>> = { de, en };
 
+Object.assign(de, {
+  "Eddie & Esther – Een ander muzikaal hoofdstuk": "Eddie & Esther – Ein anderes musikalisches Kapitel",
+  "Naast hun gezamenlijke passie voor livemuziek bij GOODTIMES hebben Eddie en Esther ook een eigen creatief muziekproject: CHAPTER64.": "Neben ihrer gemeinsamen Leidenschaft für Livemusik bei GOODTIMES haben Eddie und Esther ein eigenes kreatives Musikprojekt: CHAPTER64.",
+  "Een muzikale wereld waarin eigen verhalen, emoties en composities met behulp van moderne technologie tot leven komen.": "Eine musikalische Welt, in der eigene Geschichten, Gefühle und Kompositionen mit moderner Technik zum Leben erwachen.",
+  "Een andere manier van muziek maken, maar met dezelfde liefde voor muziek.": "Eine andere Art, Musik zu machen, mit derselben Liebe zur Musik.",
+  "Ontdek CHAPTER64": "CHAPTER64 entdecken",
+});
+Object.assign(en, {
+  "Eddie & Esther – Een ander muzikaal hoofdstuk": "Eddie & Esther – Another musical chapter",
+  "Naast hun gezamenlijke passie voor livemuziek bij GOODTIMES hebben Eddie en Esther ook een eigen creatief muziekproject: CHAPTER64.": "As well as sharing a love of live music with GOODTIMES, Eddie and Esther have a creative music project of their own: CHAPTER64.",
+  "Een muzikale wereld waarin eigen verhalen, emoties en composities met behulp van moderne technologie tot leven komen.": "It’s a musical world where technology helps bring their own stories, emotions and compositions to life.",
+  "Een andere manier van muziek maken, maar met dezelfde liefde voor muziek.": "A different way of making music, with the same love for it.",
+  "Ontdek CHAPTER64": "Discover CHAPTER64",
+});
+
 export function translate(locale: Locale, value: string) {
   if (locale === "nl") return value;
   const trimmed = value.trim();

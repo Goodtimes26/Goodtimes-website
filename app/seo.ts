@@ -15,6 +15,7 @@ const localizedSeo: Record<"de" | "en", Partial<Record<keyof typeof pageSeo, Pic
   de: {
     home: { title: "80er Jahre Coverband buchen | GoodTimes Liveband", description: "GoodTimes ist die niederländische 80er-Jahre-Coverband für Firmenfeiern, Festivals, Stadtfeste und Veranstaltungen in NRW – mit sechs Musikern, zwei Sängerinnen und 100 % Livemusik." },
     "over-de-band": { title: "Über GoodTimes | Niederländische 80er Jahre Liveband", description: "Sechs Musiker, zwei Sängerinnen und keine Backingtracks: Lerne GoodTimes kennen, die professionelle niederländische 80er-Jahre-Liveband für Veranstaltungen." },
+    "beyond-the-band": { title: "Beyond the Band | GoodTimes", description: "Eddie und Esther erzählen von CHAPTER64, ihrem gemeinsamen Musikprojekt neben GoodTimes." },
     repertoire: { title: "80er Jahre Coverband Repertoire | GoodTimes live", description: "Entdecke das GoodTimes-Repertoire aus Disco, Funk, Dance, Pop und Nederpop – von sechs Musikern und zwei Sängerinnen vollständig live gespielt." },
     media: { title: "80er Jahre Liveband anhören | GoodTimes Media", description: "Höre echte Probenaufnahmen von GoodTimes und erlebe den Sound einer professionellen 80er-Jahre-Coverband – vollständig live und ohne Backingtracks." },
     agenda: { title: "GoodTimes live | Termine der 80er Jahre Coverband", description: "Sieh, wann und wo GoodTimes live spielt, und erlebe eine niederländische 80er-Jahre-Liveband mit Disco, Funk, Dance und Partyhits." },
@@ -28,6 +29,7 @@ const localizedSeo: Record<"de" | "en", Partial<Record<keyof typeof pageSeo, Pic
   en: {
     home: { title: "Dutch 80s cover band | GoodTimes live band", description: "Book GoodTimes, a professional Dutch 80s cover band and party band for corporate events, weddings, festivals and celebrations in the Netherlands." },
     "over-de-band": { title: "About GoodTimes | Professional Dutch 80s band", description: "Meet the six experienced musicians of GoodTimes, a professional Dutch live band for parties, festivals and events." },
+    "beyond-the-band": { title: "Beyond the Band | GoodTimes", description: "Meet Eddie and Esther and discover CHAPTER64, the music they make together outside GoodTimes." },
     repertoire: { title: "80s cover band repertoire | GoodTimes live band", description: "Explore the GoodTimes repertoire of danceable disco, funk, pop and party classics from the 80s, always performed 100% live." },
     media: { title: "Listen to GoodTimes live | 80s cover band", description: "Hear GoodTimes rehearsal recordings and experience the energy, harmonies and live sound of this professional Dutch 80s cover band." },
     agenda: { title: "GoodTimes shows | 80s cover band live", description: "See where and when GoodTimes performs live and experience the greatest disco, funk and party hits of the 80s." },
@@ -49,6 +51,11 @@ export const pageSeo = {
     title: "Over GoodTimes | Professionele 80's coverband Brabant",
     description: "Maak kennis met de zes ervaren muzikanten van GoodTimes: een professionele liveband voor feesten, festivals en evenementen in Brabant en heel Nederland.",
     path: "/over-de-band/",
+  },
+  "beyond-the-band": {
+    title: "Beyond the Band | GoodTimes",
+    description: "Maak kennis met Eddie en Esther en ontdek CHAPTER64, hun eigen muziekproject naast GoodTimes.",
+    path: "/beyond-the-band/",
   },
   repertoire: {
     title: "80's coverband repertoire | GoodTimes liveband",
@@ -203,6 +210,7 @@ export function createWebPageJsonLd(entry: SeoEntry, locale: Locale = "nl") {
 
 const breadcrumbLabels: Record<string, string> = {
   "over-de-band": "Over de band",
+  "beyond-the-band": "Beyond the Band",
   repertoire: "Repertoire",
   agenda: "Agenda",
   media: "Media",
